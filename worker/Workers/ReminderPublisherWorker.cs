@@ -1,15 +1,11 @@
 using System.Text;
 using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
-using RabbitMQ.Client;
-using Shared.Data;
 
 namespace worker.Workers;
 
 public class ReminderPublisherWorker : BackgroundService
 {
     private const string QueueName = "task.reminders";
-
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IConfiguration _config;
     private readonly ILogger<ReminderPublisherWorker> _logger;

@@ -1,7 +1,5 @@
 using System.Text;
 using System.Text.Json;
-using RabbitMQ.Client;
-using RabbitMQ.Client.Events;
 
 namespace worker.Workers;
 
@@ -71,14 +69,13 @@ public class ReminderConsumerWorker : BackgroundService
             var msg = JsonSerializer.Deserialize<ReminderMessage>(json);
             if (msg is not null)
                 _logger.LogInformation("Hi your Task is due {{Task {Title}}}", msg.Title);
+
+            _channel?.BasicAck(ea.DeliveryTag, multiple: false);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to process reminder message: {Json}", json);
-        }
-        finally
-        {
-            _channel?.BasicAck(ea.DeliveryTag, multiple: false);
+            _channel?.BasicNack(ea.DeliveryTag, multiple: false, requeue: true);
         }
     }
 
