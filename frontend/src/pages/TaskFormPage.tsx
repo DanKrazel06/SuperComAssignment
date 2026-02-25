@@ -6,6 +6,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useCreateTaskMutation, useUpdateTaskMutation, useGetTaskQuery } from '../store/api'
 import { Priority } from '../types'
 import TagSelect from '../components/TagSelect'
+import { PHONE_REGEX } from '../utils/validators'
 
 const schema = z.object({
   title: z.string().min(1, 'Title is required').max(200, 'Max 200 characters'),
@@ -16,7 +17,7 @@ const schema = z.object({
   telephone: z
     .string()
     .min(1, 'Telephone is required')
-    .regex(/^\+?[\d\s\-()\\.]{7,20}$/, 'Invalid telephone number'),
+    .regex(PHONE_REGEX, 'Invalid telephone number (digits only, 9-15 numbers)'),
   email: z.string().min(1, 'Email is required').email('Invalid email address'),
   tagIds: z.array(z.number()).default([]),
 })

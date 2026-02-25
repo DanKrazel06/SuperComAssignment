@@ -3,6 +3,8 @@ import type { Task } from '../types'
 import { Priority } from '../types'
 import { useDeleteTaskMutation } from '../store/api'
 
+import { isValidEmail, isValidPhone } from '../utils/validators'
+
 const PRIORITY_CLASS: Record<Priority, string> = {
   [Priority.Low]: 'badge-low',
   [Priority.Medium]: 'badge-medium',
@@ -41,8 +43,14 @@ export default function TaskCard({ task }: Props) {
 
       <div className="card-user">
         <strong>{task.fullName}</strong>
-        <span>{task.email}</span>
-        <span>{task.telephone}</span>
+        <span className={!isValidEmail(task.email) ? 'field-invalid' : ''}>
+          {task.email}
+          {!isValidEmail(task.email) && <span className="invalid-hint"> ⚠ Invalid email</span>}
+        </span>
+        <span className={!isValidPhone(task.telephone) ? 'field-invalid' : ''}>
+          {task.telephone}
+          {!isValidPhone(task.telephone) && <span className="invalid-hint"> ⚠ Invalid phone</span>}
+        </span>
       </div>
 
       {task.tags.length > 0 && (

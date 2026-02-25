@@ -49,6 +49,8 @@ body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--t
 .card-desc { font-size: 0.875rem; color: var(--muted); }
 .card-user { font-size: 0.8rem; display: flex; flex-direction: column; gap: 2px; color: var(--muted); }
 .card-user strong { color: var(--text); font-size: 0.875rem; }
+.field-invalid { color: var(--danger); }
+.invalid-hint { font-size: 0.75rem; font-weight: 600; }
 .card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .card-actions { display: flex; gap: 8px; margin-top: 4px; }
 
