@@ -34,3 +34,17 @@ export interface CreateTaskPayload {
 }
 
 export type UpdateTaskPayload = CreateTaskPayload
+
+export interface PagedResult<T> {
+  items: T[]
+  totalCount: number
+  page: number
+  pageSize: number
+  totalPages: number
+}
+
+export interface TasksQuery {
+  page?: number
+  pageSize?: number
+  priority?: string
+}

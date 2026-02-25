@@ -1,5 +1,6 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
-import type { Tag, Task, CreateTaskPayload, UpdateTaskPayload } from '../types'
+import type { Tag, Task, CreateTaskPayload, UpdateTaskPayload, PagedResult, TasksQuery } from '../types'
+import { PAGE_SIZE } from '../utils/validators'
 
 export const api = createApi({
   reducerPath: 'api',
@@ -7,11 +8,14 @@ export const api = createApi({
   tagTypes: ['Task', 'Tag'],
   endpoints: (builder) => ({
     // Tasks
-    getTasks: builder.query<Task[], void>({
-      query: () => '/tasks',
+    getTasks: builder.query<PagedResult<Task>, TasksQuery>({
+      query: ({ page = 1, pageSize = PAGE_SIZE, priority } = {}) => ({
+        url: '/tasks',
+        params: { page, pageSize, ...(priority && priority !== 'All' ? { priority } : {}) },
+      }),
       providesTags: (result) =>
-        result
-          ? [...result.map(({ id }) => ({ type: 'Task' as const, id })), { type: 'Task', id: 'LIST' }]
+        result?.items
+          ? [...result.items.map(({ id }) => ({ type: 'Task' as const, id })), { type: 'Task', id: 'LIST' }]
           : [{ type: 'Task', id: 'LIST' }],
     }),
     getTask: builder.query<Task, number>({

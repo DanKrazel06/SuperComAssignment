@@ -21,15 +21,35 @@ public class TasksController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<TaskDto>>> GetAll()
+    public async Task<ActionResult<PagedResult<TaskDto>>> GetAll(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 6,
+        [FromQuery] string? priority = null)
     {
-        var tasks = await _db.Tasks
+        var query = _db.Tasks
             .Include(t => t.TaskTags)
                 .ThenInclude(tt => tt.Tag)
             .OrderByDescending(t => t.Id)
+            .AsQueryable();
+
+        if (!string.IsNullOrEmpty(priority) &&
+            Enum.TryParse<Priority>(priority, ignoreCase: true, out var parsedPriority))
+            query = query.Where(t => t.Priority == parsedPriority);
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync();
 
-        return Ok(_mapper.Map<List<TaskDto>>(tasks));
+        return Ok(new PagedResult<TaskDto>
+        {
+            Items = _mapper.Map<List<TaskDto>>(items),
+            TotalCount = totalCount,
+            Page = page,
+            PageSize = pageSize
+        });
     }
 
     [HttpGet("{id:int}")]
