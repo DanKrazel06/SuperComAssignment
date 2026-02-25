@@ -1,3 +1,4 @@
+using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Shared.Data;
@@ -11,8 +12,13 @@ namespace backend.Controllers;
 public class TasksController : ControllerBase
 {
     private readonly AppDbContext _db;
+    private readonly IMapper _mapper;
 
-    public TasksController(AppDbContext db) => _db = db;
+    public TasksController(AppDbContext db, IMapper mapper)
+    {
+        _db = db;
+        _mapper = mapper;
+    }
 
     [HttpGet]
     public async Task<ActionResult<List<TaskDto>>> GetAll()
@@ -23,7 +29,7 @@ public class TasksController : ControllerBase
             .OrderByDescending(t => t.Id)
             .ToListAsync();
 
-        return Ok(tasks.Select(MapToDto).ToList());
+        return Ok(_mapper.Map<List<TaskDto>>(tasks));
     }
 
     [HttpGet("{id:int}")]
@@ -35,7 +41,7 @@ public class TasksController : ControllerBase
             .FirstOrDefaultAsync(t => t.Id == id);
 
         if (task is null) return NotFound();
-        return Ok(MapToDto(task));
+        return Ok(_mapper.Map<TaskDto>(task));
     }
 
     [HttpPost]
@@ -68,7 +74,7 @@ public class TasksController : ControllerBase
             .Include(t => t.TaskTags).ThenInclude(tt => tt.Tag)
             .FirstAsync(t => t.Id == task.Id);
 
-        return CreatedAtAction(nameof(GetById), new { id = task.Id }, MapToDto(created));
+        return CreatedAtAction(nameof(GetById), new { id = task.Id }, _mapper.Map<TaskDto>(created));
     }
 
     [HttpPut("{id:int}")]
@@ -105,7 +111,7 @@ public class TasksController : ControllerBase
             .Include(t => t.TaskTags).ThenInclude(tt => tt.Tag)
             .FirstAsync(t => t.Id == id);
 
-        return Ok(MapToDto(updated));
+        return Ok(_mapper.Map<TaskDto>(updated));
     }
 
     [HttpDelete("{id:int}")]
@@ -118,19 +124,4 @@ public class TasksController : ControllerBase
         await _db.SaveChangesAsync();
         return NoContent();
     }
-
-    private static TaskDto MapToDto(TaskItem task) => new()
-    {
-        Id = task.Id,
-        Title = task.Title,
-        Description = task.Description,
-        DueDate = task.DueDate,
-        Priority = task.Priority,
-        FullName = task.FullName,
-        Telephone = task.Telephone,
-        Email = task.Email,
-        Tags = task.TaskTags
-            .Select(tt => new TagDto(tt.Tag.Id, tt.Tag.Name))
-            .ToList()
-    };
 }
